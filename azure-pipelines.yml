@@ -1,0 +1,61 @@
+# azure-pipelines.yml
+# This pipeline will clone your GitHub repository, and then execute
+# a PowerShell script via the Azure CLI task to run your SQL scripts.
+
+trigger:
+- none # Or the branch you want to trigger on
+
+pool:
+  vmImage: 'windows-2022' # Use a Microsoft-hosted agent with Windows (sqlcmd.exe is available)
+
+# variables:
+#   # Replace with your actual Azure Service Connection name
+#   azureSubscription: '$(AzureServiceConnectionName)'
+#   # Replace with your SQL Server details
+#   sqlServerName: '$(sqlServerName)' # e.g., myazuresqlserver.database.windows.net
+#   sqlDatabaseName: '$(sqlDatabaseName)' # e.g., MyProductionDB
+#   sqlAdminLogin: '$(sqlAdminLogin)' # e.g., sqladmin
+
+#   # IMPORTANT: Store your SQL Admin Password as a secret variable in Azure DevOps
+#   # Go to your pipeline -> Variables tab -> New variable -> Check 'Keep this value secret'
+#   # Name it, for example, 'SqlAdminPassword'
+#   # Then reference it here:
+#   sqlAdminPassword: $(SqlAdminPassword)
+
+#   # Path to your SQL scripts within the cloned repository
+#   # If your scripts are in a subfolder like 'sql-scripts' at the root of your repo:
+#   sqlScriptsRelativePath: '$(sqlScriptsRelativePath)' # e.g., sql-scripts
+#   # If your scripts are in a subfolder like 'sql-scripts' at the root of your repo:
+#   # sqlScriptsRelativePath: '$(Build.SourcesDirectory)/sql-scripts'
+#   # If your scripts are directly at the root of your repo:
+#   # sqlScriptsRelativePath: '$(Build.SourcesDirectory)'
+
+#   # Path to the directory where your sql-executor.ps1 PowerShell script is located
+#   # For example, if sql-executor.ps1 is in a 'scripts' folder at the root of your repo:
+#   powerShellScriptPath: '$(powerShellScriptPath)' # e.g., scripts
+#   # If sql-executor.ps1 is in a subfolder like 'scripts' at the root of your repo:
+#   # powerShellScriptPath: '$(Build.SourcesDirectory)/scripts'
+#   # If sql-executor.ps1 is directly at the root of your repo:
+#   # powerShellScriptPath: '$(Build.SourcesDirectory)'
+
+steps:
+- checkout: self # This step clones your GitHub repository onto the agent
+
+- task: AzureCLI@2
+  displayName: 'Execute SQL Scripts on Azure SQL'
+  inputs:
+    azureSubscription: '$(azureSubscription)' # Your Azure Service Connection
+    scriptType: 'ps' # Specify PowerShell script type
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      # Pass pipeline variables as parameters to the PowerShell script
+      # Ensure variable names match the PowerShell script's parameters
+      # The script is now called directly by its name because workingDirectory is set
+      .\sql-executor.ps1 `
+        -SqlScriptsPath "$(sqlScriptsRelativePath)" `
+        -SqlServerName "$(sqlServerName)" `
+        -SqlDatabaseName "$(sqlDatabaseName)" `
+        -SqlAdminLogin "$(sqlAdminLogin)" `
+        -SqlAdminPassword "$(sqlAdminPassword)"
+    # Set the working directory to where your PowerShell script resides
+    workingDirectory: '$(powerShellScriptPath)'
