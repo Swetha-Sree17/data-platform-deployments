@@ -6,7 +6,7 @@ IF NOT EXISTS (
     WHERE name = N'salesdata'
 )
 BEGIN
-    CREATE DATABASE [customerdata];
+    CREATE DATABASE [salesdata];
     PRINT 'Database created.';
 END
 ELSE
