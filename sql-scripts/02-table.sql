@@ -1,10 +1,10 @@
 -- This script checks if the 'customers' table exists and creates it if it does not.
 -- If the table already exists, it will print a message indicating that.
 IF NOT EXISTS (
-    SELECT * FROM sys.tables WHERE name = 'sales'
+    SELECT * FROM sys.tables WHERE name = 'customers'
 )
 BEGIN
-    CREATE TABLE dbo.sales (
+    CREATE TABLE dbo.customer (
         customer_id INT IDENTITY(1,1) PRIMARY KEY,
         name NVARCHAR(100) NOT NULL,
         email NVARCHAR(100) UNIQUE,

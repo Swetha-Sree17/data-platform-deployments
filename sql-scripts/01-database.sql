@@ -3,10 +3,10 @@
 IF NOT EXISTS (
     SELECT name 
     FROM sys.databases 
-    WHERE name = N'salesdata'
+    WHERE name = N'customerdata'
 )
 BEGIN
-    CREATE DATABASE [salesdata];
+    CREATE DATABASE [customerdata];
     PRINT 'Database created.';
 END
 ELSE
