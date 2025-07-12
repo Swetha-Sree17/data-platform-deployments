@@ -82,12 +82,12 @@ foreach ($file in $sqlFiles) {
     # -P: Password
     # -i: Input file (the SQL script)
     # -b: Exit batch on error (important for pipeline failure)
-    # -r -1: Redirect error messages to stderr (useful for pipeline logs)
+    # -r 1: Redirect error messages to stderr (correct usage)
     # -W: Remove trailing spaces from output
-    $command = "sqlcmd.exe -S `"$SqlServerName`" -d `"$SqlDatabaseName`" -U `"$SqlAdminLogin`" -P `"$SqlAdminPassword`" -i `"$scriptPath`" -b -r -1 -W"
+    $command = "sqlcmd.exe -S `"$SqlServerName`" -d `"$SqlDatabaseName`" -U `"$SqlAdminLogin`" -P `"$SqlAdminPassword`" -i `"$scriptPath`" -b -r 1 -W"
 
     # Execute the command
-    $process = Start-Process -FilePath "sqlcmd.exe" -ArgumentList "-S `"$SqlServerName`" -d `"$SqlDatabaseName`" -U `"$SqlAdminLogin`" -P `"$SqlAdminPassword`" -i `"$scriptPath`" -b -r -1 -W" -NoNewWindow -Wait -PassThru -ErrorAction Stop
+    $process = Start-Process -FilePath "sqlcmd.exe" -ArgumentList "-S `"$SqlServerName`" -d `"$SqlDatabaseName`" -U `"$SqlAdminLogin`" -P `"$SqlAdminPassword`" -i `"$scriptPath`" -b -r 1 -W" -NoNewWindow -Wait -PassThru -ErrorAction Stop
 
     # Check the exit code of sqlcmd.exe
     if ($process.ExitCode -ne 0) {
