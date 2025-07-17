@@ -70,3 +70,54 @@ Add azureTenantId with the Tenant ID you recorded.
 Add azureClientId with the Client ID you recorded.
 
 Add azureClientSecret with the Client Secret you recorded, and make sure to mark it as secret by clicking the lock icon.
+
+
+
+
+
+What is use of # Function to get an access token for Azure SQL using a Service Principal and # get the access token. Is both are same? do we need to use both in above script
+
+No, # Function to get an access token for Azure SQL using a Service Principal and # Get the access token are not the same thing, but they are related and both are necessary in the provided script. Let me explain:
+
+# Function to get an access token for Azure SQL using a Service Principal:
+
+This is a comment describing a function definition.
+
+The actual function is named Get-AzureSqlAccessToken.
+
+Purpose of the function: This block of code (function Get-AzureSqlAccessToken { ... }) defines a reusable piece of logic. Its sole purpose is to encapsulate the steps required to communicate with Microsoft Entra ID and request an access token for accessing Azure SQL Database. It takes TenantId, ClientId, and ClientSecret as inputs and returns the access token.
+
+Why a function?:
+
+Reusability: If you needed to get an access token multiple times within the script (though not common for SQL connections in one script), you could call this function repeatedly.
+
+Modularity/Readability: It makes the script more organized and easier to understand. The complex logic of token acquisition is isolated within this function.
+
+Error Handling: Errors specific to token acquisition can be handled within the function.
+
+# Get the access token:
+
+This is a comment describing an action or a step in the main execution flow of the script.
+
+The actual line of code associated with this comment is:
+
+PowerShell
+
+$accessToken = Get-AzureSqlAccessToken -TenantId $TenantId -ClientId $ClientId -ClientSecret $ClientSecret
+Purpose of this line: This line of code is where the previously defined function Get-AzureSqlAccessToken is actually called (or invoked). It passes the necessary parameters (TenantId, ClientId, ClientSecret) to the function, and the function's return value (the access token) is then stored in the $accessToken variable.
+
+Do we need to use both in the above script?
+
+Yes, you absolutely need both.
+
+You need the function definition (# Function to get an access token...) because it provides the blueprint or the instructions on how to get an access token. Without this definition, PowerShell wouldn't know what Get-AzureSqlAccessToken means.
+
+You need the function call (# Get the access token...) because that's when you actually execute the instructions defined in the function to obtain the token at runtime. Without this call, the $accessToken variable would never be populated, and your SQL connection using Entra ID authentication would fail because it wouldn't have a token.
+
+Think of it like this:
+
+The function definition is like writing a recipe in a cookbook. It tells you how to bake a cake.
+
+The function call is like deciding to actually bake the cake by following that specific recipe from the cookbook.
+
+You need both the recipe and the act of baking to get a cake!
