@@ -1,61 +1,67 @@
-# azure-pipelines.yml
-# This pipeline will clone your GitHub repository, and then execute
-# a PowerShell script via the Azure CLI task to run your SQL scripts.
+# Azure DevOps Pipeline for SQL Script Deployment
+# This pipeline automates the deployment of SQL scripts to a SQL Server database.
+# It uses a PowerShell script, fetched from the repository, and sqlcmd for execution.
 
 trigger:
-- none # Or the branch you want to trigger on
+- main # Trigger this pipeline on pushes to the 'main' branch (you can change this)
 
 pool:
-  vmImage: 'windows-2022' # Use a Microsoft-hosted agent with Windows (sqlcmd.exe is available)
+  vmImage: 'ubuntu-latest' # Use a Microsoft-hosted Ubuntu agent
 
-# variables:
-#   # Replace with your actual Azure Service Connection name
-#   azureSubscription: '$(AzureServiceConnectionName)'
-#   # Replace with your SQL Server details
-#   sqlServerName: '$(sqlServerName)' # e.g., myazuresqlserver.database.windows.net
-#   sqlDatabaseName: '$(sqlDatabaseName)' # e.g., MyProductionDB
-#   sqlAdminLogin: '$(sqlAdminLogin)' # e.g., sqladmin
+variables:
+  # --- SQL Server Connection Details ---
+  # IMPORTANT: For production, use Azure DevOps Secret Variables for SQL_PASSWORD.
+  # Go to your pipeline -> Variables tab -> Add new variable, enter SQL_PASSWORD,
+  # and click the lock icon to mark it as secret.
+  SQL_SERVER: 'your_sql_server_name.database.windows.net' # e.g., yourserver.database.windows.net
+  SQL_DATABASE: 'customerdata' # The database name where scripts will be executed
+  SQL_USERNAME: 'your_sql_username'
+  SQL_PASSWORD: '$(SqlPasswordSecret)' # Reference a secret variable named 'SqlPasswordSecret'
 
-#   # IMPORTANT: Store your SQL Admin Password as a secret variable in Azure DevOps
-#   # Go to your pipeline -> Variables tab -> New variable -> Check 'Keep this value secret'
-#   # Name it, for example, 'SqlAdminPassword'
-#   # Then reference it here:
-#   sqlAdminPassword: $(SqlAdminPassword)
-
-#   # Path to your SQL scripts within the cloned repository
-#   # If your scripts are in a subfolder like 'sql-scripts' at the root of your repo:
-#   sqlScriptsRelativePath: '$(sqlScriptsRelativePath)' # e.g., sql-scripts
-#   # If your scripts are in a subfolder like 'sql-scripts' at the root of your repo:
-#   # sqlScriptsRelativePath: '$(Build.SourcesDirectory)/sql-scripts'
-#   # If your scripts are directly at the root of your repo:
-#   # sqlScriptsRelativePath: '$(Build.SourcesDirectory)'
-
-#   # Path to the directory where your sql-executor.ps1 PowerShell script is located
-#   # For example, if sql-executor.ps1 is in a 'scripts' folder at the root of your repo:
-#   powerShellScriptPath: '$(powerShellScriptPath)' # e.g., scripts
-#   # If sql-executor.ps1 is in a subfolder like 'scripts' at the root of your repo:
-#   # powerShellScriptPath: '$(Build.SourcesDirectory)/scripts'
-#   # If sql-executor.ps1 is directly at the root of your repo:
-#   # powerShellScriptPath: '$(Build.SourcesDirectory)'
+  # Path to your SQL scripts relative to the repository root.
+  # This is the directory where your 01-database.sql, 02-table.sql, and deploy_sql_scripts.ps1 reside.
+  SQL_SCRIPTS_RELATIVE_PATH: 'sql_scripts' # Example: 'database/scripts', 'src/sql'
 
 steps:
-- checkout: self # This step clones your GitHub repository onto the agent
+- checkout: self # Step 1: Checkout the source code from your repository
 
-- task: AzureCLI@2
-  displayName: 'Execute SQL Scripts on Azure SQL'
+- task: CmdLine@2
+  displayName: 'Install PowerShell Core and SQL Server Tools'
   inputs:
-    azureSubscription: '$(azureSubscription)' # Your Azure Service Connection
-    scriptType: 'ps' # Specify PowerShell script type
-    scriptLocation: 'inlineScript'
-    inlineScript: |
-      # Pass pipeline variables as parameters to the PowerShell script
-      # Ensure variable names match the PowerShell script's parameters
-      # The script is now called directly by its name because workingDirectory is set
-      .\sql-executor.ps1 `
-        -SqlScriptsPath "$(sqlScriptsRelativePath)" `
-        -SqlServerName "$(sqlServerName)" `
-        -SqlDatabaseName "$(sqlDatabaseName)" `
-        -SqlAdminLogin "$(sqlAdminLogin)" `
-        -SqlAdminPassword "$(sqlAdminPassword)"
-    # Set the working directory to where your PowerShell script resides
-    workingDirectory: '$(powerShellScriptPath)'
+    script: |
+      echo "--- Installing PowerShell Core and SQL Server Tools ---"
+      # Update package lists
+      sudo apt-get update -y
+
+      # Install PowerShell Core
+      sudo snap install powershell --classic
+
+      # Install Microsoft ODBC Driver 17 for SQL Server and mssql-tools (includes sqlcmd)
+      # Add Microsoft GPG key
+      curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+      # Add Microsoft SQL Server repository
+      curl https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+      # Update package lists again after adding new repo
+      sudo apt-get update -y
+      # Install the ODBC driver and mssql-tools
+      sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 mssql-tools
+
+      # Add mssql-tools to PATH for current session
+      echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc
+      source ~/.bashrc
+      echo "--- PowerShell Core and SQL Server Tools installed ---"
+
+- task: PowerShell@2 # Use the PowerShell task to execute the script
+  displayName: 'Deploy SQL Scripts to Database'
+  inputs:
+    targetType: 'filePath' # Instructs the task to execute a script file
+    filePath: '$(Build.SourcesDirectory)/$(SQL_SCRIPTS_RELATIVE_PATH)/deploy_sql_scripts.ps1' # Path to your PowerShell script
+    # Pass SQL connection variables as environment variables to the PowerShell script
+    # The PowerShell script expects these as $env:SQL_SERVER etc.
+    pwsh: true # Use pwsh (PowerShell Core) instead of powershell.exe (Windows PowerShell)
+  env:
+    SQL_SERVER: $(SQL_SERVER)
+    SQL_DATABASE: $(SQL_DATABASE)
+    SQL_USERNAME: $(SQL_USERNAME)
+    SQL_PASSWORD: $(SQL_PASSWORD) # This will automatically be handled as a secret
+    SQL_SCRIPTS_PATH: '$(Build.SourcesDirectory)/$(SQL_SCRIPTS_RELATIVE_PATH)' # Path for the script to find SQL files

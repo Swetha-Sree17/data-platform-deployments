@@ -1,0 +1,38 @@
+-- Ensure we are in the correct database context
+USE [customerdata];
+GO
+
+-- This script drops the 'sales' and 'customers' tables if they exist.
+-- The 'sales' table must be dropped first due to the foreign key dependency on 'customers'.
+
+-- Drop the 'sales' table if it exists
+IF EXISTS (
+    SELECT *
+    FROM sys.tables
+    WHERE name = 'sales'
+)
+BEGIN
+    DROP TABLE dbo.sales;
+    PRINT '✅ Table "sales" dropped successfully from "customerdata" database.';
+END
+ELSE
+BEGIN
+    PRINT 'ℹ️ Table "sales" does not exist in "customerdata" database.';
+END
+GO
+
+-- Drop the 'customers' table if it exists
+IF EXISTS (
+    SELECT *
+    FROM sys.tables
+    WHERE name = 'customers'
+)
+BEGIN
+    DROP TABLE dbo.customers;
+    PRINT '✅ Table "customers" dropped successfully from "customerdata" database.';
+END
+ELSE
+BEGIN
+    PRINT 'ℹ️ Table "customers" does not exist in "customerdata" database.';
+END
+GO

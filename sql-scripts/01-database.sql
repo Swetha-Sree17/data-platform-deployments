@@ -1,15 +1,21 @@
--- This script checks if a database exists and creates it if it does not.
--- If the database already exists, it will print a message indicating that.
+-- Set the database context to master, where sys.databases resides
+USE master;
+GO
+
+-- Check if the database 'customerdata' exists
 IF NOT EXISTS (
-    SELECT name 
-    FROM sys.databases 
+    SELECT name
+    FROM sys.databases
     WHERE name = N'customerdata'
 )
 BEGIN
+    -- If it doesn't exist, create the database
     CREATE DATABASE [customerdata];
-    PRINT 'Database created.';
+    PRINT 'Database "customerdata" created successfully.';
 END
 ELSE
 BEGIN
-    PRINT 'Database already exists.';
+    -- If it already exists, print a message
+    PRINT 'Database "customerdata" already exists.';
 END
+GO
