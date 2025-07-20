@@ -55,7 +55,7 @@ steps:
   displayName: 'Deploy SQL Scripts to Database'
   inputs:
     targetType: 'filePath' # Instructs the task to execute a script file
-    filePath: '$(Build.SourcesDirectory)/$(SQL_SCRIPTS_RELATIVE_PATH)/deploy_sql_scripts.ps1' # Path to your PowerShell script
+    filePath: '$(Build.SourcesDirectory)/scripts/deploy_sql_scripts.ps1' # Path to your PowerShell script
     # Pass SQL connection variables as environment variables to the PowerShell script
     # The PowerShell script expects these as $env:SQL_SERVER etc.
     pwsh: true # Use pwsh (PowerShell Core) instead of powershell.exe (Windows PowerShell)
