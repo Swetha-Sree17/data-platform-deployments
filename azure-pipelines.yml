@@ -13,9 +13,9 @@ variables:
   # IMPORTANT: For production, use Azure DevOps Secret Variables for SQL_PASSWORD.
   # Go to your pipeline -> Variables tab -> Add new variable, enter SQL_PASSWORD,
   # and click the lock icon to mark it as secret.
-  SQL_SERVER: 'your_sql_server_name.database.windows.net' # e.g., yourserver.database.windows.net
+  SQL_SERVER: 'sql-server-d-01.database.windows.net' # e.g., yourserver.database.windows.net
   SQL_DATABASE: 'customerdata' # The database name where scripts will be executed
-  SQL_USERNAME: 'your_sql_username'
+  SQL_USERNAME: 'sqladminuser'
   SQL_PASSWORD: '$(SqlPasswordSecret)' # Reference a secret variable named 'SqlPasswordSecret'
 
   # Path to your SQL scripts relative to the repository root.
