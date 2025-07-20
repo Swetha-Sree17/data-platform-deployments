@@ -20,7 +20,7 @@ variables:
 
   # Path to your SQL scripts relative to the repository root.
   # This is the directory where your 01-database.sql, 02-table.sql, and deploy_sql_scripts.ps1 reside.
-  SQL_SCRIPTS_RELATIVE_PATH: 'sql_scripts' # Example: 'database/scripts', 'src/sql'
+  SQL_SCRIPTS_RELATIVE_PATH: 'sql-scripts' # Example: 'database/scripts', 'src/sql'
 
 steps:
 - checkout: self # Step 1: Checkout the source code from your repository
